@@ -14,3 +14,18 @@ Define tokens(non-terminal symbols) below for grammar of virtual-template:
 <CLOSE_TSG, }}>
 <COMMENT, <!-- ... -->>
 ```
+
+## Basic Grammar
+
+```
+<elements> -> <element><elemetns>
+            | <element>
+            | <string>
+
+<element> -> <open><attrs><open-left><children><close>
+           | <open><attrs>/<open-left>
+
+<children> -> <elements>
+            | ε
+
+```

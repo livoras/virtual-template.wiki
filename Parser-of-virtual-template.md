@@ -17,15 +17,19 @@ Define tokens(non-terminal symbols) below for grammar of virtual-template:
 
 ## Basic Grammar
 
+Grammar Framework
+
 ```
-<elements> -> <element><elemetns>
-            | <element>
-            | <string>
+S -> TE {TTTTTTT repeated structure}
+E -> S|ε
+T -> EleNode
+  -> TextNode
+```
 
-<element> -> <open><attrs><open-left><children><close>
-           | <open><attrs>/<open-left>
+EleNode
+```
+```
 
-<children> -> <elements>
-            | ε
-
+TextNode
+```
 ```

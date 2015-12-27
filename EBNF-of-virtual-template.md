@@ -1,8 +1,8 @@
 ```
 1.  Pieces -> Stmt Pieces | Stmt;
 2.  Stmt -> IfStmt | EachStmt | NodesList
-3.  IfStmt -> '{if' tk_expr '}' [Stmt] {'{else if' tk_expr '}' [Stmt]} ['{else}' [Stmt]] '{/if}';
-4.  EachStmt -> '{each' tk_expr 'as' tk_expr [',' tk_expr] '}' [Stmt] '{/each}'
+3.  IfStmt -> '{if' tk_expr '}' [Pieces] {'{else if' tk_expr '}' [Pieces]} ['{else}' [Pieces]] '{/if}';
+4.  EachStmt -> '{each' tk_expr 'as' tk_expr [',' tk_expr] '}' [Pieces] '{/each}'
 
 5.  NodesList -> Node NodesList
 6.  Node -> Tag | tk_text

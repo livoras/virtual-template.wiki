@@ -1,7 +1,7 @@
 ```
-1.  Pieces -> Stmt Pieces | Stmt;
+1.  Pieces -> Stmt Pieces | Stmt
 2.  Stmt -> IfStmt | EachStmt | NodesList
-3.  IfStmt -> '{if' tk_expr '}' [Pieces] {'{else if' tk_expr '}' [Pieces]} ['{else}' [Pieces]] '{/if}';
+3.  IfStmt -> '{if' tk_expr '}' [Pieces] {'{else if' tk_expr '}' [Pieces]} ['{else}' [Pieces]] '{/if}'
 4.  EachStmt -> '{each' tk_expr 'as' tk_expr [',' tk_expr] '}' [Pieces] '{/each}'
 
 5.  NodesList -> Node NodesList
@@ -21,22 +21,71 @@ tk_expr -> arbitary string
 tk_word
 tk_attr_str -> string doesn't start with '{' and doesn't end with '{' or '/>' or in (single, double) quote.
 
-/////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////// 
 
-<div {name}={value}></div>
+1.  Pieces -> Stmt Pieces | Stmt
 
-<div {name}={value} 
-     {if isValue} 
-       {if isNetr}
-         name={value} 
-       {else}
-         {lucy}=lucy
-       {/if}
-     {else} 
-       name=lucy 
-     {/if}
-     attr={value}
-     attr="checked"
-     attr=checked>
- </div>
+  Pieces -> Stmt Pieces_tail
+  Pieces_tail -> Pieces | epsilon
+
+* * *
+
+2.  Stmt -> IfStmt | EachStmt | NodesList
+
+* * *
+3.  IfStmt -> '{if' tk_expr '}' [Pieces] {'{else if' tk_expr '}' [Pieces]} ['{else}' [Pieces]] '{/if}'
+
+  IfStmt -> '{if' tk_expr '}' Inner_Piceces ElseIfs Else '{/if}'
+  ElseIfs -> ElseIf ElseIf_tail | eplison
+  ElseIf_tail -> ElseIfs | eplison
+  ElseIf -> '{else if' tk_expr '}' Inner_Piceces | eplison
+  Inner_Piceces -> Pieces | epsilon
+  Else -> '{else}' Inner_Pieces | epsilon
+
+* * *
+4.  EachStmt -> '{each' tk_expr 'as' tk_expr [',' tk_expr] '}' [Pieces] '{/each}'
+
+  EachStmt -> '{each' tk_expr 'as' tk_expr Each_item '}' Inner_Pieces '{/each}'
+  Each_item -> ',' tk_expr | epsilon
+
+* * *
+5.  NodesList -> Node NodesList
+
+* * *
+6.  Node -> Tag | tk_text
+
+* * *
+7.  Tag -> '<' TagName [Attrs] ('/>' | '>' [Pieces] '<' TagName '/>')
+
+  Tag -> '<' TagName Attrs_pieces Tag_tail
+  Attrs_pieces -> Attrs | epsilon
+  Tag_tail -> '/>' | '>' Inner_Pieces '<' TagName '/>'
+
+* * *
+8.  TagName -> (tk_word | tk_inter)
+
+* * *
+10. Attrs -> Attr_stmt Attrs | Attr_stmt
+  
+  Attrs -> Attr_stmt Attrs_tail
+  Attrs_tail -> Attrs | epsilon
+
+* * *
+11. Attr_stmt -> Attr_if | Attr_each | tk_attr_str | tk_inter 
+
+* * *
+12. Attr_if -> '{if' tk_expr '}' [Attrs] {'{else if' tk_expr '}' [Attrs]} ['{else}' [Attrs]] '{/if}'
+
+  AttrIfStmt -> '{if' tk_expr '}' Attr_stmt_inner AttrElseIfs AttrElse '{/if}'
+  AttrElseIfs -> AttrElseIf AttrElseIf_tail | eplison
+  AttrElseIf_tail -> AttrElseIfs | eplison
+  AttrElseIf -> '{else if' tk_expr '}' Attrs_stmt_inner | epsilon
+  Attrs_stmt_inner -> Attrs | epsilon
+  AttrElse -> '{else}' Attrs_stmt_inner | epsilon
+
+* * *
+13. Attr_each -> '{each' tk_expr [',' tk_expr] '}' [Attrs] '{/each}'
+
+  Attr_each -> '{each' tk_expr Each_item '}' Attrs_stmt_inner '{/each}'
+
 ```

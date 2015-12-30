@@ -1,10 +1,9 @@
 ```
 1.  Pieces -> Stmt Pieces | Stmt
-2.  Stmt -> IfStmt | EachStmt | NodesList
+2.  Stmt -> IfStmt | EachStmt | Node
 3.  IfStmt -> '{if' tk_expr '}' [Pieces] {'{else if' tk_expr '}' [Pieces]} ['{else}' [Pieces]] '{/if}'
 4.  EachStmt -> '{each' tk_expr 'as' tk_expr [',' tk_expr] '}' [Pieces] '{/each}'
 
-5.  NodesList -> Node NodesList
 6.  Node -> Tag | tk_text
 7.  Tag -> '<' TagName [Attrs] ('/>' | '>' [Pieces] '<' TagName '/>')
 8.  TagName -> (tk_word | tk_inter)

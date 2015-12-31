@@ -68,15 +68,6 @@ tk_attr_str -> string doesn't start with '{' and doesn't end with '{' or '/>' or
   Each_item -> ',' tk_expr | epsilon
 
 * * *
-5.  NodesList -> Node Nodes_tail
-
-  NodesList -> Node Nodes_tail
-    FIRST = FIRST(Node) = {}
-
-  Nodes_tail -> Node | epsilon
-    FIRST = FIRST(Node) = 
-
-* * *
 6.  Node -> Tag | tk_text
   FIRST = FIRST(Tag) + tk_text = {'<', tk_text}
 

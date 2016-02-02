@@ -1,3 +1,4 @@
+```
 Stat -> Frag Stat|e
 Frag -> IfStat|EachStat|Node|text
 
@@ -72,3 +73,4 @@ Node: {
     attributes: object,
     body: Stat
 }
+```

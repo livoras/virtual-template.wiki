@@ -23,7 +23,7 @@
 
 本文尝试构建一个 Web 前端模板引擎，并且把这个引擎和 Virtual-DOM 进行结合。把传统模板引擎编译成 HTML 字符串的方式改进为编译成 Virtual-DOM 的 render 函数，可以有效地结合模板引擎的便利性和 Virtual-DOM 的性能。
 
-本文需要一些关于 ReactJS 实现原理或者 Virtual-DOM 的相关知识，可以先阅读这篇博客：[深度剖析：如何实现一个 Virtual DOM 算法]( https://github.com/livoras/blog/issues/13) ， 进行相关知识的了解。
+阅读本文需要一些关于 ReactJS 实现原理或者 Virtual-DOM 的相关知识，可以先阅读这篇博客：[深度剖析：如何实现一个 Virtual DOM 算法]( https://github.com/livoras/blog/issues/13) ， 进行相关知识的了解。
 
 ## 问题的提出
 
@@ -100,7 +100,7 @@ var data = {
 </div>
 ```
 
-渲染结果就是以上的字符串，把这个字符串塞入文档当中就可以生成 DOM 。但是问题是如果数据变更了，例如`data.title`由`Users List`修改成`Users`，你只能用 jQuery 修改 DOM 或者直接重新渲染一个新的字符串塞入文档当中。
+把这个字符串塞入文档当中就可以生成 DOM 。但是问题是如果数据变更了，例如`data.title`由`Users List`修改成`Users`，你只能用 jQuery 修改 DOM 或者直接重新渲染一个新的字符串塞入文档当中。
 
 然而我们可以参考 ReactJS 的 JSX 的做法，不把模板编译成 HTML， 而是把模板编译成一个返回 Virtual-DOM 的 render 函数。可以把模板引擎和 Virtual-DOM 结合起来：UI = render(state)，render函数会根据传入的 state 不同返回不一样的 Virtual-DOM ，然后就可以根据 Virtual-DOM 算法进行 diff 和 patch：
 
@@ -108,8 +108,8 @@ var data = {
 // setup codes
 // ...
 
-var render = template(tplString) // 把模板编译成 render 函数而不是 HTML 字符串
-var root1 = render(state1) // 返回初始的 virtual-dom
+var render = template(tplString) // template 把模板编译成 render 函数而不是 HTML 字符串
+var root1 = render(state1) // 根据初始状态返回的 virtual-dom
 
 var dom = root.render() // 根据 virtual-dom 构建一个真正的 dom 元素
 document.body.appendChild(dom)
@@ -119,19 +119,36 @@ var patches = diff(root1, root2) // virtual-dom 的 diff 算法
 patch(dom, patches) // 更新真正的 dom 元素
 ```
 
-这样做好处就是：我们保留了原来模板引擎的语法，又结合了 Virtual-DOM 特性，达到了 one-way data-binding 的效果，总结流程就是：
+这样做好处就是：既保留了原来模板引擎的语法，又结合了 Virtual-DOM 特性：当状态改变的时候不再需要 jQuery 了，而是跑一遍 Virtual-DOM 算法把真正的 DOM 给patch了，达到了 one-way data-binding 的效果，总结流程就是：
 
 1. 先把模板编译成一个 render 函数，这个函数会根据数据状态返回 Virtual-DOM
 2. 用 render 函数构建 Virtual-DOM；并根据这个 Virtual-DOM 构建真正的 DOM 元素，塞入文档当中 
-3. 当数据变更的时候，我们再用 render 函数渲染一个新的 Virtual-DOM
+3. 当数据变更的时候，再用 render 函数渲染一个新的 Virtual-DOM
 4. 新旧的 Virtual-DOM 进行 diff，然后 patch 已经在文档中的 DOM 元素
+
+（恩，其实就是一个类似于 JSX 的东西）
 
 然而这里重点就是，如何能把模板语法编译成一个能够返回 Virtual-DOM 的 render 函数？例如上面的模板，不再返回 HTML 字符串了，而是返回一个像下面那样的 render 函数：
 
 ```javascript
 function render (state) {
-  var node
+  return el('div', {}, [
+    el('h1', {}, [state.title]),
+    el('ul', {}, state.users.map(function (user, i) {
+       return el('li', {"class": "user-item"}, [
+         el('img', {"src": "/avatars/" + user.id}, []),
+         el('span', {}, ['No.' + (i + 1) + ' - ' + user.name],
+         (user.isAdmin 
+	       ? 'I am admin'
+	       : uesr.isAuthor 
+		     ? 'I am author'
+		     : '')
+       ])
+    }))
+  ])
 }
 ```
+
+前面的模板和这个 render 函数在语义上是一样的，只要能够实现“模板 -> render 函数”这个转换，就可以跑上面所说的 Virtual-DOM 的算法流程，把模板引擎和 Virtual-DOM结合起来。为了方便起见，这里把这个结合体称为 Virtual-Template 。
 
 ## Virtual-Template 的实现
